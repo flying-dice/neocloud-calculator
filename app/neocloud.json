@@ -2,8 +2,15 @@
   "name": "Calculator",
   "version": "0.0.0-dev",
   "description": "Everyday arithmetic on a keypad and keyboard, and a calculate operation for agents.",
+  "apis": [
+    "neocloud:http",
+    "neocloud:kv"
+  ],
   "entry": "main.luau",
   "bindings": {
-    "APPS": { "kv": "apps/registry", "optional": true }
+    "APPS": {
+      "kv": "apps/registry",
+      "optional": true
+    }
   }
 }
