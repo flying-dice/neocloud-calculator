@@ -1,0 +1,48 @@
+# neocloud-calculator CI/CD: a vX.Y.Z tag (or vX.Y.Z-rc.N, a prerelease) publishes the app as a release archive.
+#
+#   package — stamp the tag into app/neocloud.json, tar the app directory into calculator-<version>.tar.gz and upload it
+#             to this project's generic package registry
+#   release — cut a GitLab release linking the archive
+#
+# The archive is the app directory with neocloud.json at its root; a NeoCloud node that follows this project's
+# releases picks it up (by webhook or polling) and deploys it. NeoCloud itself takes no part in the pipeline.
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/
+
+stages: [package, release]
+
+package:
+  stage: package
+  image: curlimages/curl:8.11.1
+  script:
+    - VERSION="${CI_COMMIT_TAG#v}"
+    - |
+      sed -i "s/\"version\":[[:space:]]*\"[^\"]*\"/\"version\": \"${VERSION}\"/" app/neocloud.json
+    - cat app/neocloud.json
+    - tar czf "calculator-${VERSION}.tar.gz" -C app .
+    - tar tzf "calculator-${VERSION}.tar.gz"
+    - |
+      curl --fail-with-body --retry 3 -H "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "calculator-${VERSION}.tar.gz" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/calculator/$CI_COMMIT_TAG/calculator-${VERSION}.tar.gz"
+    - echo "ARCHIVE=calculator-${VERSION}.tar.gz" > release.env
+  artifacts:
+    reports:
+      dotenv: release.env
+
+release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  needs: [package]
+  script:
+    - echo "Releasing calculator $CI_COMMIT_TAG ($ARCHIVE)"
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: Calculator $CI_COMMIT_TAG
+    description: Calculator $CI_COMMIT_TAG, a NeoCloud app archive ($ARCHIVE).
+    assets:
+      links:
+        - name: $ARCHIVE
+          url: $CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/calculator/$CI_COMMIT_TAG/$ARCHIVE
+          link_type: package

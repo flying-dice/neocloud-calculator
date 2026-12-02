@@ -1,0 +1,9 @@
+{
+  "name": "Calculator",
+  "version": "0.0.0-dev",
+  "description": "Everyday arithmetic on a keypad and keyboard, and a calculate operation for agents.",
+  "entry": "main.luau",
+  "bindings": {
+    "APPS": { "kv": "apps/registry", "optional": true }
+  }
+}
