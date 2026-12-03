@@ -3,14 +3,10 @@
   "version": "0.0.0-dev",
   "description": "Everyday arithmetic on a keypad and keyboard, and a calculate operation for agents.",
   "apis": [
-    "neocloud:http",
-    "neocloud:kv"
+    "neocloud:http"
   ],
   "entry": "main.luau",
-  "bindings": {
-    "APPS": {
-      "kv": "apps/registry",
-      "optional": true
-    }
-  }
+  "resource_allowlist": [
+    "kv://apps/registry"
+  ]
 }

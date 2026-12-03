@@ -6,10 +6,10 @@ the same answer (decision 001). Nothing is stored: the keypad session lives in e
 
 local http = require("neocloud:http")
 
--- Show up on the NeoCloud desktop (flying-dice/neocloud-apps owns the shared `registry` namespace, bound as APPS).
+-- Show up on the NeoCloud desktop (flying-dice/neocloud-apps owns the shared `registry` namespace).
 do
 	local ok, problem = pcall(function()
-		require("neocloud:kv").bind("APPS"):put("calculator", {
+		require("kv://apps/registry"):put("calculator", {
 			title = "Calculator",
 			url = "/apps/calculator/",
 			icon = "plus_slash_minus", -- a Framework7 Icons name
