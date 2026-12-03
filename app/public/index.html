@@ -3,56 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark">
   <title>Calculator</title>
-  <!-- House style: Framework7 v9, iOS theme. The keypad follows designs/001-keypad-calculation.md: no title bar,
-       a fluid 4 × 5 grid of rounded keys, grey for data, light grey for correction, orange for action. -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/framework7@9/framework7-bundle.min.css">
+  <!-- Framework7 iOS components with the approved NeoCloud Calculator palette and keypad. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/framework7@9.4.0/framework7-bundle.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/framework7-icons@5/css/framework7-icons.css">
   <style>
-    /* Design 001, section 8. Page, caption and error colours are the design's, measured for contrast there. */
     :root {
-      --page: #f2f2f7; --caption: #6e6e73; --error: #cc1a1a; --result: #1c1c1e;
-      --digit: #b8b8bd; --digit-glyph: #000; --function: #a5a5a5; --function-glyph: #000;
-      --orange: #b85000; --op-glyph: #fff;
-      --pad: 16px; --gap: 10px; --glyph: 28px; --result-size: 60px;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --page: #000; --caption: #98989d; --error: #ff4d4d; --result: #fff; --digit: #333336; --digit-glyph: #fff; }
+      --page: #1c2430; --caption: #bbc1cb; --error: #ff929c; --result: #fff;
+      --digit: #303b4c; --digit-glyph: #fff; --function: #444f62; --function-glyph: #fff;
+      --orange: #ffb548; --op-glyph: #1c2430;
+      --pad: 22px; --gap: 11px; --glyph: 28px; --result-size: 60px;
     }
     [hidden] { display: none !important; }
-    #app, #app.framework7-root, .view-main, .view-main .page { background: var(--page); }
-
-    /* Layout (design 001, Layout): 16 px padding, 10 px gaps, keypad at most 600 px wide and centred,
-       the display 22 % of the height between 70 and 150 px, the keys share the rest. */
-    .calc { box-sizing: border-box; height: 100%; max-width: 600px; margin: 0 auto; padding: var(--pad);
+    #app, #app.framework7-root, .view-main, .view-main .page { background: var(--page); color: var(--result); }
+    .calc { box-sizing: border-box; height: 100%; max-width: 494px; margin: 0 auto;
+      padding: clamp(10px, 3vh, 38px) var(--pad) clamp(12px, 4vh, 45px);
       display: flex; flex-direction: column; gap: var(--gap); }
-    .display { flex: none; height: clamp(70px, (100% - 2 * var(--pad)) * 0.22, 150px); display: flex; flex-direction: column;
-      justify-content: space-between; align-items: stretch; min-width: 0; text-align: right; }
+    .calc-title { margin: 0 0 auto; flex: none; font: 600 23px/1.15 system-ui,sans-serif; }
+    .display { flex: none; height: clamp(56px,16vh,150px); display: flex; flex-direction: column;
+      justify-content: flex-end; gap: 5px; min-width: 0; text-align: right; }
     .caption { font-size: 17px; line-height: 22px; min-height: 22px; color: var(--caption); white-space: nowrap; overflow: hidden; }
     .result { font-size: var(--result-size); font-weight: 300; line-height: 1; color: var(--result); white-space: nowrap;
       overflow: hidden; font-variant-numeric: tabular-nums; }
     .result.error { color: var(--error); font-weight: 400; }
-    .keys { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr); gap: var(--gap); }
-
-    /* Keys: rounded rectangles (14 px), role fills, a pending outline, a two-tone focus ring, pressed darkens 20 % */
-    .key { appearance: none; border: 0; margin: 0; padding: 0; border-radius: 14px; min-width: 0; min-height: 0;
-      font: 400 var(--glyph)/1 ui-rounded, -apple-system, system-ui, sans-serif; cursor: pointer;
-      -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; outline: none; }
-    .key.digit { background: var(--digit); color: var(--digit-glyph); }
-    .key.function { background: var(--function); color: var(--function-glyph); }
-    .key.op { background: var(--orange); color: var(--op-glyph); }
-    .key.op.pending { background: #fff; color: var(--orange); box-shadow: inset 0 0 0 3px var(--orange); }
-    .key.zero { grid-column: span 2; }
-    .key:active { filter: brightness(0.8); }
-    .key:focus-visible { box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px #000; }
-    .key.op.pending:focus-visible { box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px #000, inset 0 0 0 7px var(--orange); }
+    .keys { flex: none; display: grid; height: min(calc((100vw - 77px) * 1.25 + 44px), 566px, calc(100dvh - 150px));
+      grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, minmax(0,1fr)); gap: var(--gap); }
+    .key { border-radius: clamp(13px,5vw,25px); height: auto; padding: 0; min-width: 0; min-height: 0;
+      --f7-button-font-size: var(--glyph); --f7-button-font-weight: 500; --f7-button-text-transform: none;
+      font-family: system-ui,sans-serif; }
+    .key.digit { --f7-button-bg-color: var(--digit); --f7-button-text-color: var(--digit-glyph); }
+    .key.function { --f7-button-bg-color: var(--function); --f7-button-text-color: var(--function-glyph); }
+    .key.digit, .key.function { border: 1px solid #8792a4; }
+    .key.op { --f7-button-bg-color: var(--orange); --f7-button-text-color: var(--op-glyph); }
+    .key.op.pending { --f7-button-bg-color: #fff; --f7-button-text-color: #8c5100; box-shadow: inset 0 0 0 3px var(--orange); }
+    .key:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   </style>
 </head>
 <body>
   <div id="app"></div>
-  <script src="https://cdn.jsdelivr.net/npm/framework7@9/framework7-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/framework7@9.4.0/framework7-bundle.min.js"></script>
   <script>
     "use strict";
     if (!location.pathname.endsWith("/")) history.replaceState(null, "", location.pathname + "/" + location.search);
@@ -210,7 +201,7 @@
       ["digit", "digit", "7"], ["digit", "digit", "8"], ["digit", "digit", "9"], ["op", "op", "×", "Multiply"],
       ["digit", "digit", "4"], ["digit", "digit", "5"], ["digit", "digit", "6"], ["op", "op", "−", "Minus"],
       ["digit", "digit", "1"], ["digit", "digit", "2"], ["digit", "digit", "3"], ["op", "op", "+", "Plus"],
-      ["digit", "digit zero", "0"], ["dot", "digit", ".", "Decimal point"], ["equals", "op", "=", "Equals"],
+      ["digit", "digit", "0"], ["dot", "digit", ".", "Decimal point"], ["backspace", "function", "⌫", "Backspace"], ["equals", "op", "=", "Equals"],
     ];
 
     function render() {
@@ -237,10 +228,10 @@
     function fit() {
       const root = document.querySelector(".calc");
       if (!root) return;
-      const key = root.querySelector(".key:not(.zero)").getBoundingClientRect();
+      const key = root.querySelector(".key").getBoundingClientRect();
       root.style.setProperty("--glyph", Math.min(44, Math.max(24, Math.min(key.width, key.height) * 0.4)) + "px");
       const display = root.querySelector(".display"), result = root.querySelector(".result"), line = root.querySelector(".caption");
-      const full = Math.min(120, display.clientHeight * 0.5);
+      const full = Math.min(100, display.clientHeight * 0.64);
       result.style.fontSize = full + "px";
       const ratio = result.clientWidth / result.scrollWidth;
       if (ratio < 1) result.style.fontSize = Math.max(full * 0.25, Math.floor(full * ratio * 0.98)) + "px";
@@ -259,13 +250,14 @@
       return () => $h`
         <div class="page"><div class="page-content" style="padding: 0; overflow: hidden;">
           <main class="calc">
+            <h1 class="calc-title">Calculator</h1>
             <div class="display">
               <div class="caption" role="status" aria-label="Calculation"><span class="caption-text"></span></div>
               <div class="result" role="status" aria-live="polite" aria-label="Result">0</div>
             </div>
             <div class="keys" role="group" aria-label="Keypad">
               ${KEYS.map(([action, role, label, name]) => $h`
-                <button type="button" class=${"key " + role} data-action=${action} data-arg=${action === "op" || action === "digit" ? label : undefined}
+                <button type="button" class=${"button key " + role} data-action=${action} data-arg=${action === "op" || action === "digit" ? label : undefined}
                   aria-label=${name || label} @click=${() => press(action, label)}>${label}</button>`)}
             </div>
           </main>
@@ -276,7 +268,7 @@
 
     const f7 = new Framework7({
       el: "#app", component: App, name: "Calculator", theme: "ios", darkMode: "auto",
-      colors: { primary: "#b85000" },
+      colors: { primary: "#ffb548" },
       routes: [{ path: "/", component: Calculator }],
     });
     window.calculatorPress = press;   // for the verification script
