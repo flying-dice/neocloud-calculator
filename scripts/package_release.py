@@ -27,8 +27,17 @@ def main():
     entry = (source / manifest.get("entry", "main.luau")).resolve()
     if not entry.is_relative_to(source) or not entry.is_file():
         parser.error("the app entry must be a file under app/")
-    if not (source / "public" / "index.html").is_file():
-        parser.error("the app is missing public/index.html")
+    required = ["index.html"]
+    if args.app == "calculator":
+        required.extend(["calculator.js", "calculator.css", "uikit.js", "uikit-notices.txt"])
+    for asset in required:
+        path = source / "public" / asset
+        if not path.is_file():
+            parser.error(f"the app is missing public/{asset}")
+        try:
+            path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            parser.error(f"public/{asset} must be UTF-8")
 
     version = args.tag[1:]
     manifest["version"] = version
@@ -39,9 +48,9 @@ def main():
         shutil.copytree(source, app)
         (app / "neocloud.json").write_text(json.dumps(manifest, indent=2) + "\n")
         page = app / "public" / "index.html"
-        html = page.read_text()
+        html = page.read_text(encoding="utf-8")
         if "v0.0.0-dev" in html:
-            page.write_text(html.replace("v0.0.0-dev", args.tag))
+            page.write_text(html.replace("v0.0.0-dev", args.tag), encoding="utf-8")
         with tarfile.open(archive, "w:gz") as release:
             for child in sorted(app.iterdir()):
                 release.add(child, arcname=child.name)
