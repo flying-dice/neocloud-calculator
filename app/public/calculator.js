@@ -165,7 +165,7 @@ const KEYS = [
   ["digit", "digit", "7"], ["digit", "digit", "8"], ["digit", "digit", "9"], ["op", "op", "×", "Multiply"],
   ["digit", "digit", "4"], ["digit", "digit", "5"], ["digit", "digit", "6"], ["op", "op", "−", "Minus"],
   ["digit", "digit", "1"], ["digit", "digit", "2"], ["digit", "digit", "3"], ["op", "op", "+", "Plus"],
-  ["digit", "digit", "0"], ["dot", "digit", ".", "Decimal point"], ["backspace", "function", "⌫", "Backspace"], ["equals", "op", "=", "Equals"],
+  ["digit", "digit", "0"], ["dot", "digit", ".", "Decimal point"], ["backspace", "function", "", "Backspace"], ["equals", "op", "=", "Equals"],
 ];
 
 const root = document.querySelector(".calc");
@@ -185,6 +185,7 @@ const keys = KEYS.map(([action, role, label, name]) => {
   key.setAttribute("base-background-color", "var(--key-fill)");
   key.setAttribute("base-foreground-color", "var(--key-glyph)");
   key.textContent = label;
+  if (action === "backspace") key.setAttribute("image", "clear");
   key.addEventListener("primaryActionTriggered", () => press(action, arg));
   // Assistive technologies can activate a control with a non-pointer click.
   key.addEventListener("click", (event) => {
@@ -193,6 +194,7 @@ const keys = KEYS.map(([action, role, label, name]) => {
   return key;
 });
 keypad.append(...keys);
+const backspaceKey = keypad.querySelector('[data-action="backspace"]');
 
 function render() {
   const pending = pendingOp();
@@ -215,9 +217,11 @@ function render() {
 // result half the display's height (at most 120 px), shrunk to fit its width down to 25 % (decision 003).
 function fit() {
   const key = root.querySelector(".key").getBoundingClientRect();
-  root.style.setProperty("--glyph", Math.min(44, Math.max(24, Math.min(key.width, key.height) * 0.4)) + "px");
+  const glyphSize = Math.min(44, Math.max(24, Math.min(key.width, key.height) * 0.4));
+  root.style.setProperty("--glyph", glyphSize + "px");
+  backspaceKey.setAttribute("symbol-point-size", String(glyphSize * 0.7));
   const display = root.querySelector(".display"), result = root.querySelector(".result"), line = root.querySelector(".caption");
-  const full = Math.min(100, display.clientHeight * 0.64);
+  const full = Math.min(84, display.clientHeight * 0.64);
   result.style.fontSize = full + "px";
   const ratio = result.clientWidth / result.scrollWidth;
   if (ratio < 1) result.style.fontSize = Math.max(full * 0.25, Math.floor(full * ratio * 0.98)) + "px";

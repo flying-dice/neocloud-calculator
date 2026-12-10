@@ -6,13 +6,15 @@
   <meta name="color-scheme" content="dark">
   <title>Calculator</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" id="calculator-styles">
   <script>
     // NeoCloud serves path-routed apps both with and without a final slash.
+    // Set asset URLs after normalization so preload scanners cannot request sibling paths.
     if (/^\/apps\/[^/]+$/.test(location.pathname)) {
       history.replaceState(null, "", location.pathname + "/" + location.search + location.hash);
     }
+    document.querySelector("#calculator-styles").href = "./calculator.css";
   </script>
-  <link rel="stylesheet" href="./calculator.css">
 </head>
 <body>
   <ui-window draws-system-chrome="false" user-interface-style="dark" tint-color="var(--orange)">
@@ -28,6 +30,11 @@
       <p class="network-error" role="alert" data-testid="calculator-network-error" hidden>Couldn’t calculate. Check the connection and try again.</p>
     </main>
   </ui-window>
-  <script type="module" src="./calculator.js"></script>
+  <script>
+    const calculatorModule = document.createElement("script");
+    calculatorModule.type = "module";
+    calculatorModule.src = "./calculator.js";
+    document.body.append(calculatorModule);
+  </script>
 </body>
 </html>

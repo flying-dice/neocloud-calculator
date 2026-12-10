@@ -38,6 +38,9 @@ ui-window { display: block; height: 100dvh; background: var(--page); }
   font: 500 var(--glyph)/1 system-ui, sans-serif;
   cursor: pointer;
 }
+.key[data-action="clear"] {
+  font-size: calc(var(--glyph) * 0.64);
+}
 .key.function { --key-fill: var(--function); --key-glyph: var(--function-glyph); }
 .key.op { --key-fill: var(--orange); --key-glyph: var(--op-glyph); --key-edge: none; }
 .key.op.pending {
@@ -76,4 +79,9 @@ ui-window { display: block; height: 100dvh; background: var(--page); }
   .calc { --gap: 8px; padding-block: 10px 12px; }
   .display { height: clamp(52px, 15vh, 72px); }
   .keys { height: min(calc((100vw - 68px) * 1.25 + 32px), 566px, calc(100dvh - 144px)); }
+}
+
+@media (orientation: portrait) and (min-height: 760px) {
+  .calc { padding-bottom: max(env(safe-area-inset-bottom), clamp(45px, 6vh, 68px)); }
+  .display { margin-bottom: 26px; }
 }
