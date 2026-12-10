@@ -108,6 +108,7 @@ class BrowserChecks(unittest.TestCase):
         self.page.set_viewport_size({"width": width, "height": height})
         self.page.emulate_media(color_scheme=theme)
         self.page.goto(self.origin + (PATH if trailing_slash else PATH.rstrip("/") + "?source=home#keypad"))
+        expect(self.key("All clear")).to_be_visible()
         expect(self.result).to_have_text("0")
 
     def key(self, name):
