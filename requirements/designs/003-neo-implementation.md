@@ -17,6 +17,15 @@ Both captures use `144 ÷ 12 + 3 = 15`. The differences include OS status chrome
 
 The previous browser checks verified a 44-point Backspace at the 360 × 420 minimum, keypad and keyboard entry, the result 15, clearing, deleting the last digit, and the division-by-zero error.
 
+## Fleet browser verification
+
+| Window | Light OS appearance | Dark OS appearance |
+| --- | --- | --- |
+| iPad, 1032 × 1376 | [Keypad and result](images/calculator-fleet-ipad-light.png) | [Keypad and result](images/calculator-fleet-ipad-dark.png) |
+| iPhone, 402 × 874 | [Keypad and result](images/calculator-fleet-iphone-light.png) | [Keypad and result](images/calculator-fleet-iphone-dark.png) |
+
+The [browser checks](../../tests/browser/README.md) exercise touch and keyboard entry, the minimum window, arithmetic, recovery and direct launch. On a real NeoCloud node, the packaged app evaluated the reference expression, arithmetic with parentheses and division-by-zero errors through the agent API. The calculator also answered correctly after the node restarted.
+
 ## Related
 
 - [Open Calculator](../stories/001-open-calculator.md)
