@@ -1,0 +1,38 @@
+name: Calculator browser acceptance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            browser: chromium
+            install-flags: --with-deps
+          - os: macos-15
+            browser: webkit
+            install-flags: ''
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Build pinned browser assets
+        run: npm ci && npm run build:ui
+      - name: Install Playwright and browser
+        run: |
+          python3 -m venv "$RUNNER_TEMP/calculator-browser"
+          "$RUNNER_TEMP/calculator-browser/bin/python" -m pip install -r tests/browser/requirements.txt
+          "$RUNNER_TEMP/calculator-browser/bin/python" -m playwright install ${{ matrix.install-flags }} "${{ matrix.browser }}"
+      - name: Exercise Calculator in a touch-enabled browser
+        run: |
+          "$RUNNER_TEMP/calculator-browser/bin/python" tests/browser/check_calculator.py --browser "${{ matrix.browser }}"
