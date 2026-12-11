@@ -16,11 +16,14 @@ from playwright.sync_api import expect, sync_playwright
 PATH = "/apps/calculator/"
 DEVICES = {
     "minimum": (360, 420),
+    "desktop": (1280, 900),
+    "landscape": (852, 393),
     "iphone": (402, 874),
     "ipad-11": (834, 1194),
     "ipad-13": (1032, 1376),
 }
 ANSWERS = {
+    "(144) / (12) + (3)": 15,
     "(2) + (3) * (4)": 14,
     "(14) + (1)": 15,
     "(2) + (3)": 5,
@@ -170,6 +173,39 @@ class BrowserChecks(unittest.TestCase):
                             self.assertEqual(fill, "rgb(255, 181, 72)")
                         self.assert_contrast(glyph, fill)
                     self.capture(f"{device}-{theme}")
+
+    def test_approved_expression_and_key_alignment(self):
+        for device, width, height, keypad_y, keypad_width in (
+            ("iphone", 402, 815, 312, 358),
+            ("ipad", 1032, 1352, 719, 450),
+        ):
+            for theme in ("light", "dark"):
+                with self.subTest(device=device, theme=theme):
+                    self.page.set_viewport_size({"width": width, "height": height})
+                    self.page.emulate_media(color_scheme=theme)
+                    self.page.goto(self.origin + PATH)
+                    expect(self.page.get_by_test_id("calculator-key-digit-1")).to_be_visible()
+                    self.page.keyboard.type("144/12+3")
+                    self.page.keyboard.press("Enter")
+                    expect(self.page.get_by_test_id("calculator-result")).to_have_text("15")
+                    keypad = self.page.get_by_test_id("calculator-keypad").bounding_box()
+                    self.assertAlmostEqual(keypad["y"], keypad_y, delta=5)
+                    self.assertAlmostEqual(keypad["width"], keypad_width, delta=2)
+                    for test_id in ("calculator-key-digit-7", "calculator-key-backspace"):
+                        target = self.page.get_by_test_id(test_id)
+                        distances = target.evaluate("""key => {
+                            const box = key.getBoundingClientRect();
+                            const symbol = key.shadowRoot.querySelector('[part="image"]');
+                            const text = document.createRange();
+                            text.selectNodeContents(key);
+                            const glyph = symbol ? symbol.getBoundingClientRect() : text.getBoundingClientRect();
+                            return [glyph.width, glyph.height,
+                                    Math.abs(box.x + box.width / 2 - glyph.x - glyph.width / 2),
+                                    Math.abs(box.y + box.height / 2 - glyph.y - glyph.height / 2)];
+                        }""")
+                        self.assertGreater(min(distances[:2]), 0)
+                        self.assertLessEqual(max(distances[2:]), 3)
+                    self.capture(f"reference-{device}-{theme}")
 
     def assert_contrast(self, foreground, background):
         def luminance(rgb):

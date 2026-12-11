@@ -76,9 +76,16 @@ ui-window { display: block; height: 100dvh; background: var(--page); }
   pointer-events: none;
 }
 @media (max-height: 480px) {
-  .calc { --gap: 8px; padding-block: 10px 12px; }
+  .calc {
+    --gap: 8px;
+    padding-block: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
+  }
   .display { height: clamp(52px, 15vh, 72px); }
-  .keys { height: min(calc((100vw - 68px) * 1.25 + 32px), 566px, calc(100dvh - 144px)); }
+  .keys {
+    flex: 0 1 auto;
+    height: min(calc((100vw - 68px) * 1.25 + 32px), 566px, calc(100dvh - 140px));
+    min-height: calc(5 * 44px + 4 * var(--gap));
+  }
 }
 
 @media (orientation: portrait) and (min-height: 760px) {
