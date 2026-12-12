@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
 
+# Every command lives in scripts/ci.py; run the same checks locally with npm run ci.
 jobs:
   browser:
     runs-on: ${{ matrix.os }}
@@ -28,16 +29,11 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
-      - name: Build pinned browser assets
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          npm run build
-      - name: Install Playwright and browser
-        run: |
-          python3 -m venv "$RUNNER_TEMP/calculator-browser"
-          "$RUNNER_TEMP/calculator-browser/bin/python" -m pip install -r tests/browser/requirements.txt
-          "$RUNNER_TEMP/calculator-browser/bin/python" -m playwright install ${{ matrix.install-flags }} "${{ matrix.browser }}"
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version-file: .python-version
       - name: Exercise Calculator in a touch-enabled browser
-        run: |
-          "$RUNNER_TEMP/calculator-browser/bin/python" -B tests/browser/check_calculator.py --browser "${{ matrix.browser }}" --public-dir app/public
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: python3 scripts/ci.py --job browser --browser "$BROWSER" ${{ matrix.install-flags }}

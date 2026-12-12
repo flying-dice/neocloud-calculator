@@ -9,9 +9,7 @@ on:
 permissions:
   contents: read
 
-env:
-  APP: calculator
-
+# Every command lives in scripts/ci.py; run the same checks locally with npm run ci.
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -22,17 +20,12 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
-      - name: Build the browser assets
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          npm run build
-      - name: Check the requirements vault
-        run: python3 -I scripts/check_links.py requirements
-      - name: Validate the app archive
-        env:
-          TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.0.0-ci' }}
-        run: python3 scripts/package_release.py "$APP" "$TAG" "$RUNNER_TEMP"
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version-file: .python-version
+      - name: Build, check and package the app
+        run: python3 scripts/ci.py --job verify
 
   publish:
     if: github.ref_type == 'tag'
@@ -50,18 +43,19 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
-      - name: Build the browser assets
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          npm run build
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version-file: .python-version
+      - name: Build the release archives
+        run: python3 scripts/ci.py --job package --out "$RUNNER_TEMP/release"
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           tag="$GITHUB_REF_NAME"
-          archive=$(python3 scripts/package_release.py "$APP" "$tag" "$RUNNER_TEMP")
+          archive=$(ls "$RUNNER_TEMP"/release/*.tar.gz)
           if release=$(gh release view "$tag" --json isDraft,assets); then
             if jq -e '.isDraft' <<<"$release" >/dev/null; then
               gh release upload "$tag" "$archive" --clobber

@@ -1,0 +1,10 @@
+{
+  "app": "calculator",
+  "requirements": ["python", "-I", "scripts/check_links.py", "requirements"],
+  "package": ["python", "scripts/package_release.py", "calculator", "{tag}", "{out}"],
+  "browser": {
+    "check": ["python", "-B", "tests/browser/check_calculator.py", "--browser", "{browser}"],
+    "browsers": ["chromium", "webkit"],
+    "assets": "build"
+  }
+}
