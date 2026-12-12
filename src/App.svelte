@@ -46,8 +46,8 @@
 
 <ui-window draws-system-chrome="false" user-interface-style="dark" tint-color="#ffb548" background-color="#1c2430">
   <main class="calc" data-testid="calculator">
-    <h1 class="calc-title"><ui-label font="system:22:semibold" text-color="white">Calculator</ui-label></h1>
     <div class="stage">
+      <h1 class="calc-title"><ui-label font="system:22:semibold" text-color="white">Calculator</ui-label></h1>
       <div class="display" data-testid="calculator-display">
         <ui-label class="caption" role="status" aria-label={'Calculation ' + view.captionText} data-testid="calculator-caption"
           font="system:20" text-color="var(--fleet-label-secondary)" text-alignment="right" line-break-mode="byClipping"

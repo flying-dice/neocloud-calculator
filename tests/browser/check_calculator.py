@@ -231,6 +231,8 @@ class BrowserChecks(unittest.TestCase):
                 keypad = self.keypad.bounding_box()
                 keys = [key.bounding_box() for key in self.keypad.get_by_role("button").all()]
                 self.assertGreaterEqual(title["y"], 0)
+                # The review's C3: the title starts where the keys start, as on the iPad card.
+                self.assertAlmostEqual(title["x"], keypad["x"], delta=0.5)
                 self.assertLessEqual(title["y"] + title["height"], working["y"] + 0.5)
                 self.assertLessEqual(working["y"] + working["height"], result["y"] + 0.5)
                 self.assertLessEqual(result["y"] + result["height"], keypad["y"] + 0.5)

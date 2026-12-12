@@ -5,6 +5,8 @@
    27 pt down on the phone card and 62 on the iPad card. Below the minimum window the column scrolls. */
 .calc {
   --pad: 22px; --gap: 11px;
+  /* The title's line (the 22 pt title, 29 tall). */
+  --title: 29px;
   /* The output's share of the window, the space between it and the keys, and the 44 pt key floor. */
   --display-floor: 56px; --display: clamp(var(--display-floor), 16vh, 150px); --lift: 0px;
   --key-floor: calc(5 * 44px + 4 * var(--gap));
@@ -12,17 +14,18 @@
   padding: max(env(safe-area-inset-top), clamp(10px, 7vh - 38px, 56px)) max(env(safe-area-inset-right), var(--pad))
     max(env(safe-area-inset-bottom), clamp(12px, 4vh, 45px)) max(env(safe-area-inset-left), var(--pad));
 }
-.calc-title { flex: none; }
-/* Under the title, the output over the keypad at the window's foot. The keypad keeps the card's square keys: as tall
-   as the column's width gives (the card's 450 grid at most), never taller than the space the output leaves, and
-   narrower when the window is short. */
+/* The title, then the output over the keypad at the window's foot. The keypad keeps the card's square keys: as tall
+   as the column's width gives (the card's 450 grid at most), never taller than the space the title and output leave,
+   and narrower when the window is short. The title starts where the keys start, as on the iPad card. */
 .stage {
   --keys-h: max(var(--key-floor), min(566px, (100cqw - 3 * var(--gap)) * 1.25 + 4 * var(--gap),
-    100cqh - var(--display) - var(--gap) - var(--lift)));
+    100cqh - var(--title) - var(--display) - 2 * var(--gap) - var(--lift)));
   --keys-w: min(100cqw, (var(--keys-h) - 4 * var(--gap)) * 0.8 + 3 * var(--gap));
-  flex: 1 1 0; min-height: calc(var(--display-floor) + var(--gap) + var(--lift) + var(--key-floor)); container-type: size;
+  flex: 1 1 0; container-type: size;
+  min-height: calc(var(--title) + var(--display-floor) + 2 * var(--gap) + var(--lift) + var(--key-floor));
   display: flex; flex-direction: column; align-items: center; gap: var(--gap);
 }
+.calc-title { flex: none; width: var(--keys-w); }
 /* The output: working over the result, right-aligned with the keypad and bottom-aligned above it. */
 .display {
   flex: 1 1 0; min-height: 0; width: var(--keys-w); margin-bottom: var(--lift);
