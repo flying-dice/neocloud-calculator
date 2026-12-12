@@ -27,11 +27,18 @@ def main():
     entry = (source / manifest.get("entry", "main.luau")).resolve()
     if not entry.is_relative_to(source) or not entry.is_file():
         parser.error("the app entry must be a file under app/")
-    required = ["index.html"]
+    public = source / "public"
+    required = [public / "index.html"]
     if args.app == "calculator":
-        required.extend(["calculator.js", "calculator.css", "uikit.js", "uikit-notices.txt"])
-    for asset in required:
-        path = source / "public" / asset
+        # The Vite build: the page, its hashed module and stylesheet, and the bundled notices.
+        required.append(public / "notices.txt")
+        for kind in ("js", "css"):
+            built = sorted((public / "assets").glob(f"*.{kind}"))
+            if not built:
+                parser.error(f"the app is missing a built public/assets/*.{kind}; run npm run build")
+            required.extend(built)
+    for path in required:
+        asset = path.relative_to(public).as_posix()
         if not path.is_file():
             parser.error(f"the app is missing public/{asset}")
         try:

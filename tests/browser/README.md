@@ -12,11 +12,11 @@ running the NeoCloud service, VOS Home, or the agent entry point.
 
 ```sh
 npm ci
-npm run build:ui
+npm run build
 python -m pip install -r tests/browser/requirements.txt
 python -m playwright install chromium webkit
-python tests/browser/check_calculator.py --browser chromium
-python tests/browser/check_calculator.py --browser webkit
+python -B tests/browser/check_calculator.py --browser chromium --public-dir app/public
+python -B tests/browser/check_calculator.py --browser webkit --public-dir app/public
 ```
 
 Use Python 3.11 or later. On Ubuntu, install Chromium with

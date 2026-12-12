@@ -1,0 +1,37 @@
+/* What the approved Calculator card places of its own (neocloud-apps/design/2026-12-03-migration-review/03-calculator.png).
+   The surface, accent and key looks are Kit configuration in App.svelte; everything else is the Kit's. */
+
+/* One column: the 358 phone grid and the 450 iPad grid (desktop keeps that cap), inside the safe areas; the title
+   27 pt down on the phone card and 62 on the iPad card. */
+.calc {
+  --pad: 22px; --gap: 11px;
+  height: 100%; max-width: 494px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--gap);
+  padding: max(env(safe-area-inset-top), clamp(10px, 7vh - 38px, 56px)) max(env(safe-area-inset-right), var(--pad))
+    max(env(safe-area-inset-bottom), clamp(12px, 4vh, 45px)) max(env(safe-area-inset-left), var(--pad));
+}
+/* The title at the top; the output and keypad sit at the bottom. */
+.calc-title { flex: none; margin-bottom: auto; }
+/* The output: working over the result, right-aligned and bottom-aligned above the keys. */
+.display { flex: none; height: clamp(56px, 16vh, 150px); min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; }
+/* The 4 × 5 keypad, its height following its width (capped by the window). */
+.keys {
+  flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: var(--gap); height: min(calc((100vw - 77px) * 1.25 + 44px), 566px, calc(100dvh - 150px));
+}
+/* Keys fill their cells. */
+.keys > ui-button { min-height: 0; }
+/* A failed press is announced over the title, clear of the keys still being pressed. */
+.calc .ui-toast { inset-block: max(12px, env(safe-area-inset-top)) auto; }
+
+/* A short window (phone landscape): tighter spacing, keys never below 44 pt. */
+@media (max-height: 480px) {
+  .calc { --gap: 8px; padding-block: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom)); }
+  .display { height: clamp(52px, 15vh, 72px); }
+  .keys { flex: 0 1 auto; height: min(calc((100vw - 68px) * 1.25 + 32px), 566px, calc(100dvh - 140px)); min-height: calc(5 * 44px + 4 * var(--gap)); }
+}
+
+/* A tall portrait window (iPhone, iPad): the card's lower keypad and the result 45 pt over it. */
+@media (orientation: portrait) and (min-height: 760px) {
+  .calc { padding-bottom: max(env(safe-area-inset-bottom), clamp(45px, 6vh, 68px)); }
+  .display { margin-bottom: 12px; }
+}

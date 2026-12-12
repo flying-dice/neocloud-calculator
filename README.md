@@ -5,7 +5,8 @@ call too, so the keypad and an agent always give the same answer.
 
 - `app/main.luau`: `POST api/calculate` with `{ "expression": "2 + 3 × 4" }` → `{ expression, result, display }`;
   errors `{ error, code, data? }` (1 divide by zero, 2 invalid expression, 3 too large). `GET api` describes it.
-- `app/public/`: the keypad, keyboard input, and [approved OS 27 layout](requirements/designs/003-neo-implementation.md).
+- `src/`: the Svelte keypad on the shared Fleet UI Kit, keyboard input, and [approved OS 27 layout](requirements/designs/003-neo-implementation.md).
+  `npm run build` writes the served page to `app/public/`.
 - Registers with the [NeoCloud desktop](https://github.com/flying-dice/neocloud-apps) at `kv://apps/registry` when the desktop is available.
 
 ## Install
@@ -17,14 +18,15 @@ and accept the declared modules when installing the first release.
 
 ## Building the web assets
 
-Use Node.js 22 and install the pinned dependencies to reproduce the packaged Fleet UIKit module and its notices.
+Use Node.js 22 and install the pinned dependencies. The build compiles the pinned Fleet UI Kit, then bundles the
+Svelte app, the Kit and their notices into `app/public/` (not committed).
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm run build
 ```
 
-The browser loads the bundled module from the app alongside the Calculator's own script and stylesheet.
+`npm run dev` serves the app with Vite; set `CALCULATOR_API_ORIGIN` to a NeoCloud node to proxy `api/calculate`.
 
 ## Releasing
 

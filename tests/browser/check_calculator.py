@@ -162,7 +162,9 @@ class BrowserChecks(unittest.TestCase):
                     )
                     self.assertEqual(surface, "rgb(28, 36, 48)")
                     for legible in (self.result, self.working):
-                        self.assert_contrast(legible.evaluate("el => getComputedStyle(el).color"), surface)
+                        # The Kit label draws its text in its shadow root.
+                        drawn = "el => getComputedStyle(el.shadowRoot?.querySelector('[part=\"text\"]') ?? el).color"
+                        self.assert_contrast(legible.evaluate(drawn), surface)
                     for name in ("0", "All clear", "Plus"):
                         content = self.key(name).locator('[part="content"]')
                         glyph = content.evaluate("el => getComputedStyle(el).color")
