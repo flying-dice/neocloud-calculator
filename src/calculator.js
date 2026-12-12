@@ -46,10 +46,9 @@ export function shown(s) {
   return '0';
 }
 
-/** The working above it. */
+/** The working above it: the finished expression without `=`, as the approved card draws it. */
 export function caption(s) {
-  if (s.phase === 'result') return s.finished + ' =';
-  if (s.phase === 'error') return s.finished;
+  if (s.phase === 'result' || s.phase === 'error') return s.finished;
   return textOf(s.terms);
 }
 

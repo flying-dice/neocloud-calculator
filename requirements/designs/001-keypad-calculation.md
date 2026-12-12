@@ -216,8 +216,10 @@ At the minimum window size.
 |---|---|---|
 | Entering a number | The digits. The key reads `C` | `C` says it clears this entry only ([story 003](../stories/003-correct-an-entry.md)). |
 | Pending operator | The operator key is highlighted, the caption shows `2 +` | The person sees what will happen next. |
-| Result shown | Caption shows the whole expression and `=`, result shows the answer | The working sits beside the answer ([story 002](../stories/002-calculate-and-continue.md)). An operator continues from the result. |
+| Result shown | Caption shows the whole expression, without `=`, result shows the answer | The working sits beside the answer ([story 002](../stories/002-calculate-and-continue.md)). An operator continues from the result. |
 | Error | The caption keeps the expression, the result shows the reason in red | The working and the reason are both visible ([story 006](../stories/006-recover-from-a-failure.md)). |
+
+The caption follows the approved card (`144 ÷ 12 + 3`, no `=`), as the portfolio decision “A function the card does not draw” (`neocloud-apps/design/2026-12-12-portfolio-decisions.md`) requires: the card governs what is visible.
 
 ## Verify
 

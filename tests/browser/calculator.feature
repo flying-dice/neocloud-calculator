@@ -7,10 +7,15 @@ Feature: Calculator in Fleet UIKit
     And the approved slate surface and amber operators keep readable contrast under both OS appearances
     And Fleet components load from the app origin
 
+  Scenario: The title, the output and the keypad fit a short window without overlapping
+    Given I calculate 144 ÷ 12 + 3 at 980 × 640, 1400 × 520, 852 × 393, 360 × 420, on a phone or on a 13-inch iPad
+    Then the working reads 144 ÷ 12 + 3 under the title, over the result, which sits over the keypad
+    And every key is inside the window without scrolling, at least 44 × 44, and square above 480 points tall
+
   Scenario: Touch calculations show working and accept corrections
     Given I open Calculator
     When I tap 2 + 3 × 4 =
-    Then the result is 14 and the working shows 2 + 3 × 4 =
+    Then the result is 14 and the working shows 2 + 3 × 4, without "="
     When I continue with + 9 and tap Clear entry
     Then Plus is pending and the previous result is still displayed
     When I enter 12, tap Backspace, and tap Equals

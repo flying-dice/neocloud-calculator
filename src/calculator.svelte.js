@@ -65,10 +65,19 @@ export async function fit() {
   const side = Math.min(key.width, key.height);
   view.glyph = Math.round(Math.min(34, Math.max(24, side * 0.42)));
   view.keyRadius = Math.round(Math.min(26, side * 0.32));
-  const full = Math.round(Math.min(84, display.clientHeight * 0.64));
+  let full = Math.round(Math.min(84, display.clientHeight * 0.64));
   view.resultSize = full;
   await tick();
   await result.updateComplete;
+  // in a short window, shrink the result to the height the working leaves, so the output never reaches the title
+  const room = display.clientHeight - working.getBoundingClientRect().height - parseFloat(getComputedStyle(display).rowGap || '0');
+  const tall = result.getBoundingClientRect().height;
+  if (tall > room && room > 0) {
+    full = Math.max(1, Math.floor(full * room / tall));
+    view.resultSize = full;
+    await tick();
+    await result.updateComplete;
+  }
   const text = line(result);
   const ratio = text ? text.clientWidth / text.scrollWidth : 1;
   if (ratio < 1) {

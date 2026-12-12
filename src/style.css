@@ -2,36 +2,49 @@
    The surface, accent and key looks are Kit configuration in App.svelte; everything else is the Kit's. */
 
 /* One column: the 358 phone grid and the 450 iPad grid (desktop keeps that cap), inside the safe areas; the title
-   27 pt down on the phone card and 62 on the iPad card. */
+   27 pt down on the phone card and 62 on the iPad card. Below the minimum window the column scrolls. */
 .calc {
   --pad: 22px; --gap: 11px;
-  height: 100%; max-width: 494px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--gap);
+  /* The output's share of the window, the space between it and the keys, and the 44 pt key floor. */
+  --display-floor: 56px; --display: clamp(var(--display-floor), 16vh, 150px); --lift: 0px;
+  --key-floor: calc(5 * 44px + 4 * var(--gap));
+  height: 100%; max-width: 494px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--gap); overflow-y: auto;
   padding: max(env(safe-area-inset-top), clamp(10px, 7vh - 38px, 56px)) max(env(safe-area-inset-right), var(--pad))
     max(env(safe-area-inset-bottom), clamp(12px, 4vh, 45px)) max(env(safe-area-inset-left), var(--pad));
 }
-/* The title at the top; the output and keypad sit at the bottom. */
-.calc-title { flex: none; margin-bottom: auto; }
-/* The output: working over the result, right-aligned and bottom-aligned above the keys. */
-.display { flex: none; height: clamp(56px, 16vh, 150px); min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; }
-/* The 4 × 5 keypad, its height following its width (capped by the window). */
-.keys {
-  flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr));
-  gap: var(--gap); height: min(calc((100vw - 77px) * 1.25 + 44px), 566px, calc(100dvh - 150px));
+.calc-title { flex: none; }
+/* Under the title, the output over the keypad at the window's foot. The keypad keeps the card's square keys: as tall
+   as the column's width gives (the card's 450 grid at most), never taller than the space the output leaves, and
+   narrower when the window is short. */
+.stage {
+  --keys-h: max(var(--key-floor), min(566px, (100cqw - 3 * var(--gap)) * 1.25 + 4 * var(--gap),
+    100cqh - var(--display) - var(--gap) - var(--lift)));
+  --keys-w: min(100cqw, (var(--keys-h) - 4 * var(--gap)) * 0.8 + 3 * var(--gap));
+  flex: 1 1 0; min-height: calc(var(--display-floor) + var(--gap) + var(--lift) + var(--key-floor)); container-type: size;
+  display: flex; flex-direction: column; align-items: center; gap: var(--gap);
 }
-/* Keys fill their cells. */
-.keys > ui-button { min-height: 0; }
-/* A failed press is announced over the title, clear of the keys still being pressed. */
-.calc .ui-toast { inset-block: max(12px, env(safe-area-inset-top)) auto; }
+/* The output: working over the result, right-aligned with the keypad and bottom-aligned above it. */
+.display {
+  flex: 1 1 0; min-height: 0; width: var(--keys-w); margin-bottom: var(--lift);
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 5px;
+}
+/* The 4 × 5 keypad. */
+.keys {
+  flex: none; width: var(--keys-w); height: var(--keys-h); display: grid; gap: var(--gap);
+  grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr));
+}
 
-/* A short window (phone landscape): tighter spacing, keys never below 44 pt. */
+/* A short window (phone landscape): tighter spacing, a larger share for the output, and keys the column's width,
+   wide and flat, never below 44 pt. */
 @media (max-height: 480px) {
-  .calc { --gap: 8px; padding-block: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom)); }
-  .display { height: clamp(52px, 15vh, 72px); }
-  .keys { flex: 0 1 auto; height: min(calc((100vw - 68px) * 1.25 + 32px), 566px, calc(100dvh - 140px)); min-height: calc(5 * 44px + 4 * var(--gap)); }
+  .calc {
+    --gap: 8px; --display-floor: 52px; --display: clamp(var(--display-floor), 22vh, 84px);
+    padding-block: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
+  }
+  .stage { --keys-w: 100cqw; }
 }
 
 /* A tall portrait window (iPhone, iPad): the card's lower keypad and the result 45 pt over it. */
 @media (orientation: portrait) and (min-height: 760px) {
-  .calc { padding-bottom: max(env(safe-area-inset-bottom), clamp(45px, 6vh, 68px)); }
-  .display { margin-bottom: 12px; }
+  .calc { --lift: 12px; padding-bottom: max(env(safe-area-inset-bottom), clamp(45px, 6vh, 68px)); }
 }

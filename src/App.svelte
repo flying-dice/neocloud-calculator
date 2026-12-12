@@ -47,28 +47,30 @@
 <ui-window draws-system-chrome="false" user-interface-style="dark" tint-color="#ffb548" background-color="#1c2430">
   <main class="calc" data-testid="calculator">
     <h1 class="calc-title"><ui-label font="system:22:semibold" text-color="white">Calculator</ui-label></h1>
-    <div class="display" data-testid="calculator-display">
-      <ui-label class="caption" role="status" aria-label={'Calculation ' + view.captionText} data-testid="calculator-caption"
-        font="system:20" text-color="var(--fleet-label-secondary)" text-alignment="right" line-break-mode="byClipping"
-        >{view.captionText}</ui-label>
-      <ui-label class="result" role="status" aria-live="polite" aria-label="Result" data-testid="calculator-result"
-        font={`system:${view.resultSize}:${failed ? 'regular' : 'light'}`} text-color={failed ? 'var(--fleet-red)' : 'white'}
-        text-alignment="right" line-break-mode="byClipping">{shown(session)}</ui-label>
-    </div>
-    <div class="keys" role="group" aria-label="Keypad" data-testid="calculator-keypad">
-      {#each KEYS as key (key.testid)}
-        <ui-button data-testid={key.testid} data-action={key.action} aria-label={nameOf(key)}
-          aria-pressed={key.action === 'op' ? String(key.arg === pending) : undefined}
-          configuration={configuration(lookOf(key))}
-          image={key.action === 'backspace' ? 'clear' : undefined}
-          symbol-point-size={key.action === 'backspace' ? Math.round(view.glyph * 0.77) : undefined}
-          {@attach activates(key)}>
-          {#if key.label}<ui-label font={glyphFont(key)} text-color={lookOf(key).glyph}>{labelOf(key)}</ui-label>{/if}
-        </ui-button>
-      {/each}
+    <div class="stage">
+      <div class="display" data-testid="calculator-display">
+        <ui-label class="caption" role="status" aria-label={'Calculation ' + view.captionText} data-testid="calculator-caption"
+          font="system:20" text-color="var(--fleet-label-secondary)" text-alignment="right" line-break-mode="byClipping"
+          >{view.captionText}</ui-label>
+        <ui-label class="result" role="status" aria-live="polite" aria-label="Result" data-testid="calculator-result"
+          font={`system:${view.resultSize}:${failed ? 'regular' : 'light'}`} text-color={failed ? 'var(--fleet-red)' : 'white'}
+          text-alignment="right" line-break-mode="byClipping">{shown(session)}</ui-label>
+      </div>
+      <div class="keys" role="group" aria-label="Keypad" data-testid="calculator-keypad">
+        {#each KEYS as key (key.testid)}
+          <ui-button data-testid={key.testid} data-action={key.action} aria-label={nameOf(key)}
+            aria-pressed={key.action === 'op' ? String(key.arg === pending) : undefined}
+            configuration={configuration(lookOf(key))}
+            image={key.action === 'backspace' ? 'clear' : undefined}
+            symbol-point-size={key.action === 'backspace' ? Math.round(view.glyph * 0.77) : undefined}
+            {@attach activates(key)}>
+            {#if key.label}<ui-label font={glyphFont(key)} text-color={lookOf(key).glyph}>{labelOf(key)}</ui-label>{/if}
+          </ui-button>
+        {/each}
+      </div>
     </div>
     {#if view.networkError}
-      <p class="ui-toast" role="alert" data-testid="calculator-network-error">Couldn’t calculate. Check the connection and try again.</p>
+      <p class="ui-toast ui-toast--top" role="alert" data-testid="calculator-network-error">Couldn’t calculate. Check the connection and try again.</p>
     {/if}
   </main>
 </ui-window>

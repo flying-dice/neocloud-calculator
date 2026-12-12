@@ -17,6 +17,8 @@ PATH = "/apps/calculator/"
 DEVICES = {
     "minimum": (360, 420),
     "desktop": (1280, 900),
+    "desktop-small": (980, 640),
+    "short-wide": (1400, 520),
     "landscape": (852, 393),
     "iphone": (402, 874),
     "ipad-11": (834, 1194),
@@ -209,6 +211,39 @@ class BrowserChecks(unittest.TestCase):
                         self.assertLessEqual(max(distances[2:]), 3)
                     self.capture(f"reference-{device}-{theme}")
 
+    def test_title_output_and_keypad_fit_without_overlap(self):
+        # The review's C1: at 980 x 640 the bottom row was cut off and the working ran into the title.
+        for width, height in ((980, 640), (1400, 520), (852, 393), (360, 420), (402, 874), (1032, 1376)):
+            with self.subTest(size=f"{width}x{height}"):
+                self.page.set_viewport_size({"width": width, "height": height})
+                self.page.goto(self.origin + PATH)
+                expect(self.key("All clear")).to_be_visible()
+                self.page.keyboard.type("144/12+3")
+                self.page.keyboard.press("Enter")
+                expect(self.result).to_have_text("15")
+                expect(self.working).to_have_text("144 ÷ 12 + 3")
+                self.page.evaluate("document.fonts.ready")
+                # The output is fitted after the layout settles.
+                self.page.wait_for_timeout(100)
+                title = self.page.get_by_role("heading", name="Calculator").bounding_box()
+                working = self.working.bounding_box()
+                result = self.result.bounding_box()
+                keypad = self.keypad.bounding_box()
+                keys = [key.bounding_box() for key in self.keypad.get_by_role("button").all()]
+                self.assertGreaterEqual(title["y"], 0)
+                self.assertLessEqual(title["y"] + title["height"], working["y"] + 0.5)
+                self.assertLessEqual(working["y"] + working["height"], result["y"] + 0.5)
+                self.assertLessEqual(result["y"] + result["height"], keypad["y"] + 0.5)
+                self.assertLessEqual(max(key["y"] + key["height"] for key in keys), height)
+                self.assertLessEqual(self.page.locator(".calc").evaluate("el => el.scrollHeight - el.clientHeight"), 0)
+                for key in keys:
+                    self.assertGreaterEqual(min(key["width"], key["height"]), 44)
+                    if height > 480:
+                        # Above phone landscape the keys keep the card's square shape.
+                        self.assertAlmostEqual(key["width"], key["height"], delta=1)
+                # The result's trailing edge lines up with the keypad's, as on the card.
+                self.assertAlmostEqual(result["x"] + result["width"], keypad["x"] + keypad["width"], delta=1)
+
     def assert_contrast(self, foreground, background):
         def luminance(rgb):
             channels = [int(channel) / 255 for channel in re.findall(r"\d+", rgb)]
@@ -225,13 +260,13 @@ class BrowserChecks(unittest.TestCase):
         expect(self.page).to_have_url(self.origin + PATH + "?source=home#keypad")
         self.tap("2", "Plus", "3", "Multiply", "4", "Equals")
         expect(self.result).to_have_text("14")
-        expect(self.working).to_have_text("2 + 3 × 4 =")
+        expect(self.working).to_have_text("2 + 3 × 4")
         self.tap("Plus", "9", "Clear entry")
         expect(self.result).to_have_text("14")
         expect(self.key("Plus")).to_have_attribute("aria-pressed", "true")
         self.tap("1", "2", "Backspace", "Equals")
         expect(self.result).to_have_text("15")
-        expect(self.working).to_have_text("14 + 1 =")
+        expect(self.working).to_have_text("14 + 1")
         self.tap("All clear")
         expect(self.result).to_have_text("0")
         expect(self.working).to_be_empty()
@@ -260,7 +295,7 @@ class BrowserChecks(unittest.TestCase):
         self.open()
         self.page.keyboard.type("1+2=*4=")
         expect(self.result).to_have_text("12")
-        expect(self.working).to_have_text("3 × 4 =")
+        expect(self.working).to_have_text("3 × 4")
         self.assertEqual(self.requests, ["(1) + (2)", "(3) * (4)"])
 
     def test_calculation_and_transport_errors_preserve_work(self):
@@ -280,7 +315,7 @@ class BrowserChecks(unittest.TestCase):
         expect(self.working).to_have_text("7 +")
         self.tap("Equals")
         expect(self.result).to_have_text("8")
-        expect(self.working).to_have_text("7 + 1 =")
+        expect(self.working).to_have_text("7 + 1")
         self.assertEqual(self.requests, ["(8) / (0)", "(7) + (1)", "(7) + (1)"])
 
     def test_long_result_fits_and_pages_keep_separate_sessions(self):
