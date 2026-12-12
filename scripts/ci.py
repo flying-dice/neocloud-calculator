@@ -397,7 +397,8 @@ def main():
     started = time.time()
     session = Run(args)
     session.plan = plan_for(args)
-    shutil.rmtree(args.out, ignore_errors=True)
+    if not args.archive:  # a handed-in archive may live in a previous run's output
+        shutil.rmtree(args.out, ignore_errors=True)
     results, failed = [], False
     for step in session.plan:
         if failed:
